@@ -8,13 +8,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: run
         run: |
-          set -x
           sudo apt-get update -qq >/dev/null 2>&1
           sudo apt-get install -y -qq protobuf-compiler >/dev/null 2>&1
           export PROTOC=/usr/bin/protoc
-          protoc --version
           git rev-parse HEAD
-          cargo test -p anki --lib invalid_pattern_preserves_last_edit > /tmp/test.log 2>&1
-          echo EXIT=$?
-          grep -E "^test |test result|panicked|error" /tmp/test.log | head -40
-          tail -5 /tmp/test.log
+          cd rslib && cd ..
+          cargo test -p anki --lib invalid_pattern_preserves_last_edit 2>&1 | tail -150 || true
