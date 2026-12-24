@@ -1,0 +1,21 @@
+name: citry
+on: {push: {branches: [ci-try-*]}}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {submodules: true}
+      - name: run
+        shell: bash
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq >/dev/null 2>&1
+          sudo apt-get install -y -qq protobuf-compiler >/dev/null 2>&1
+          export PROTOC=/usr/bin/protoc
+          git rev-parse HEAD
+          ls ftl/core-repo | head -3
+          cargo test -p anki --lib invalid_pattern_preserves_last_edit 2>&1 | tail -150
+          echo "CARGO_EXIT=${PIPESTATUS[0]}"
+          test "${PIPESTATUS[0]}" -eq 0
