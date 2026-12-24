@@ -1,0 +1,20 @@
+name: citry
+on: {push: {branches: [ci-try-*]}}
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: run
+        run: |
+          set -x
+          sudo apt-get update -qq >/dev/null 2>&1
+          sudo apt-get install -y -qq protobuf-compiler >/dev/null 2>&1
+          export PROTOC=/usr/bin/protoc
+          protoc --version
+          git rev-parse HEAD
+          cargo test -p anki --lib invalid_pattern_preserves_last_edit > /tmp/test.log 2>&1
+          echo EXIT=$?
+          grep -E "^test |test result|panicked|error" /tmp/test.log | head -40
+          tail -5 /tmp/test.log
